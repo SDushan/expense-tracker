@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../shared/utils/app_snackbar.dart';
 import '../../../../shared/widgets/error_state_widget.dart';
 import '../../domain/expense_category.dart';
 import '../../domain/expense_model.dart';
@@ -72,11 +73,13 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     if (!mounted) return;
     if (!ok) {
       final err = ref.read(expenseActionsProvider).error;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(err?.toString() ?? 'Something went wrong')),
-      );
+      AppSnackbar.error(context, err?.toString() ?? 'Something went wrong');
       return;
     }
+    AppSnackbar.success(
+      context,
+      widget.isEditing ? 'Expense updated' : 'Expense added',
+    );
     context.pop();
   }
 
@@ -104,11 +107,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
         .remove(widget.expenseId!);
     if (!mounted) return;
     if (!ok) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Failed to delete')));
+      AppSnackbar.error(context, 'Could not delete expense');
       return;
     }
+    AppSnackbar.success(context, 'Expense deleted');
     context.pop();
   }
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import '../../../../shared/utils/formatters.dart';
 import '../../../../shared/widgets/error_state_widget.dart';
 import '../../../../shared/widgets/loading_shimmer.dart';
@@ -9,7 +8,7 @@ import '../../../summary/providers/summary_provider.dart';
 import '../providers/expense_list_provider.dart';
 import '../widgets/category_filter_bar.dart';
 import '../widgets/empty_state_widget.dart';
-import '../widgets/expense_tile.dart';
+import '../widgets/swipeable_expense_tile.dart';
 
 class ExpenseListScreen extends ConsumerWidget {
   const ExpenseListScreen({super.key});
@@ -79,10 +78,8 @@ class ExpenseListScreen extends ConsumerWidget {
                           separatorBuilder: (_, _) =>
                               const Divider(height: 1, indent: 72),
                           itemBuilder: (context, index) {
-                            final expense = expenses[index];
-                            return ExpenseTile(
-                              expense: expense,
-                              onTap: () => context.push('/edit/${expense.id}'),
+                            return SwipeableExpenseTile(
+                              expense: expenses[index],
                             );
                           },
                         ),
