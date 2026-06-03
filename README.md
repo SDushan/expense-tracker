@@ -263,5 +263,5 @@ This project was built with assistance from **[Cursor](https://cursor.com)** (AI
 
 **Not delegated to AI:** final design choices, manual testing on devices, git history, and responsibility for the submitted codebase.
 
-For architectural rationale, see [Architecture Decision Records](#architecture-decision-records) in `docs/adr/`.
+For architectural rationale, see [Architecture Decision Records](#architecture-decision-records) in `docs/adr/`. A full session log is in [`ai-transcript.md`](ai-transcript.md).
 
