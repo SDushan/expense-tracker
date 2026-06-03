@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../shared/utils/app_snackbar.dart';
 import '../../../../shared/widgets/error_state_widget.dart';
+import '../../domain/expense_amount_validation.dart';
 import '../../domain/expense_category.dart';
 import '../../domain/expense_model.dart';
 import '../providers/expense_list_provider.dart';
@@ -22,7 +22,6 @@ class AddExpenseScreen extends ConsumerStatefulWidget {
 
 class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
   static const _defaultCurrency = 'USD';
-  static const _maxAmount = 999999.99;
 
   final _formKey = GlobalKey<FormState>();
   final _amountController = TextEditingController();
@@ -167,8 +166,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              inputFormatters: const [_AmountInputFormatter()],
-              validator: _validateAmount,
+              inputFormatters: const [ExpenseAmountInputFormatter()],
+              validator: ExpenseAmountValidation.validate,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<ExpenseCategory>(
@@ -207,50 +206,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     );
   }
 
-  String? _validateAmount(String? value) {
-    final text = value?.trim() ?? '';
-    if (text.isEmpty) return 'Amount is required';
-    if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(text)) {
-      return 'Enter a valid number (max 2 decimal places)';
-    }
-    final parsed = double.tryParse(text);
-    if (parsed == null || parsed <= 0) {
-      return 'Amount must be greater than 0';
-    }
-    if (parsed > _maxAmount) {
-      return 'Amount cannot exceed ${_maxAmount.toStringAsFixed(2)}';
-    }
-    return null;
-  }
-
   String _formatAmountForField(double amount) {
     if (amount == amount.truncateToDouble()) {
       return amount.truncate().toString();
     }
     return amount.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
-  }
-}
-
-/// Allows digits and a single decimal point (max 2 fractional digits).
-class _AmountInputFormatter extends TextInputFormatter {
-  const _AmountInputFormatter();
-
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final text = newValue.text;
-    if (text.isEmpty) return newValue;
-    if (!RegExp(r'^\d*\.?\d{0,2}$').hasMatch(text)) return oldValue;
-    if (text.contains('.')) {
-      final parts = text.split('.');
-      if (parts.length > 2) return oldValue;
-    }
-    final parsed = double.tryParse(text);
-    if (parsed != null && parsed > _AddExpenseScreenState._maxAmount) {
-      return oldValue;
-    }
-    return newValue;
   }
 }
